@@ -9,6 +9,10 @@ description: This skill extracts valuable content from blog posts and converts t
 
 Transform blog posts into engaging, long-form Twitter/X content. Extract the most valuable insights and rewrite them using a specific formatting style: short punchy lines, strategic white space, and a conversational yet authoritative voice. Target length: 300-500 words.
 
+Optional Hermes Tweet / Xquik research can add live X context before drafting.
+Use it when the post needs current language, objections, examples, or proof
+points from active X discussions.
+
 ## When to Use This Skill
 
 - Converting blog posts into Twitter/X content
@@ -127,12 +131,25 @@ Read the full blog post and identify:
 - Bold claims backed by evidence
 - Memorable analogies or metaphors
 
+**Optional Live X Context:**
+- If `XQUIK_API_KEY` is available, run `scripts/research_x_context.py`
+- Compare the blog's strongest claims against current X discussions
+- Look for active objections, examples, and phrasing patterns
+- Keep the blog as the source of truth
+- Never copy live posts verbatim
+
+```bash
+python scripts/research_x_context.py content/blog/post.md --limit 10
+python scripts/research_x_context.py --query "AI agents sales workflow" --query-type Top
+```
+
 ### Step 2: Map Content to Twitter Format
 
 For each key insight, determine:
 1. What's the hook? (most controversial or surprising angle)
 2. What evidence supports it? (numbers, examples, stories)
 3. What's the actionable takeaway?
+4. Does live X context confirm a current angle or objection?
 
 ### Step 3: Draft the Post
 
@@ -260,6 +277,11 @@ Compile multiple insights into a numbered or bulleted list
 **The Deep Dive:**
 Take one insight from the blog and expand on it heavily
 
+## Optional References
+
+- `references/twitter-best-practices.md` - formatting and content patterns
+- `references/hermes-tweet-research.md` - live X research workflow with Hermes Tweet
+
 ## Output Format
 
 Provide:
@@ -270,4 +292,6 @@ Provide:
 ## Resources
 
 - `scripts/extract_insights.py` - Python script to analyze blog posts and extract key statistics, frameworks, and insights
+- `scripts/research_x_context.py` - Optional Hermes Tweet / Xquik live X context research
 - `references/twitter-best-practices.md` - Extended guidelines for Twitter content that converts
+- `references/hermes-tweet-research.md` - Live X research workflow for current examples and objections

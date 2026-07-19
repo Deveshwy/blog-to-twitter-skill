@@ -9,6 +9,11 @@ import sys
 from pathlib import Path
 
 
+def unique_in_order(values):
+    """Return unique values in their first-seen order."""
+    return list(dict.fromkeys(values))
+
+
 def extract_frontmatter_stats(content):
     """Extract statistics from YAML frontmatter."""
     stats = []
@@ -25,21 +30,17 @@ def extract_frontmatter_stats(content):
 
 def extract_dollar_amounts(content):
     """Extract dollar amounts and financial figures."""
-    patterns = [
-        r"\$[\d,]+(?:\.\d+)?(?:M|K|k| million| billion)?",
-        r"\$[\d,]+(?:\.\d+)?(?:\s*(?:million|billion|thousand))",
-    ]
-    amounts = []
-    for pattern in patterns:
-        matches = re.findall(pattern, content, re.IGNORECASE)
-        amounts.extend(matches)
-    return list(set(amounts))
+    pattern = (
+        r"\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+        r"(?:\s*(?:[MK]|million|billion|thousand))?"
+    )
+    return unique_in_order(re.findall(pattern, content, re.IGNORECASE))
 
 
 def extract_percentages(content):
     """Extract percentage figures."""
     pattern = r"\d+(?:\.\d+)?%"
-    return list(set(re.findall(pattern, content)))
+    return unique_in_order(re.findall(pattern, content))
 
 
 def extract_timeframes(content):
@@ -54,7 +55,7 @@ def extract_timeframes(content):
     for pattern in patterns:
         matches = re.findall(pattern, content, re.IGNORECASE)
         timeframes.extend(matches)
-    return list(set(timeframes))
+    return unique_in_order(timeframes)
 
 
 def extract_contrarian_statements(content):
@@ -75,7 +76,7 @@ def extract_contrarian_statements(content):
                 if len(clean) > 20 and len(clean) < 200:
                     statements.append(clean)
                 break
-    return list(set(statements))[:5]
+    return unique_in_order(statements)[:5]
 
 
 def extract_frameworks(content):
@@ -93,7 +94,7 @@ def extract_frameworks(content):
             if re.search(pattern, para, re.IGNORECASE) and len(para) > 100:
                 frameworks.append(para.strip())
                 break
-    return list(set(frameworks))[:3]
+    return unique_in_order(frameworks)[:3]
 
 
 def extract_lessons(content):
@@ -113,7 +114,7 @@ def extract_lessons(content):
                 if len(clean) > 30 and len(clean) < 250:
                     lessons.append(clean)
                 break
-    return list(set(lessons))[:5]
+    return unique_in_order(lessons)[:5]
 
 
 def extract_stories(content):
@@ -130,7 +131,7 @@ def extract_stories(content):
             if re.search(pattern, para, re.IGNORECASE) and len(para) > 80:
                 stories.append(para.strip())
                 break
-    return list(set(stories))[:3]
+    return unique_in_order(stories)[:3]
 
 
 def extract_lists(content):
@@ -143,7 +144,7 @@ def extract_lists(content):
 
 def analyze_blog_post(filepath):
     """Analyze a blog post and extract key insights for long-form Twitter content."""
-    content = Path(filepath).read_text()
+    content = Path(filepath).read_text(encoding="utf-8")
 
     # Remove YAML frontmatter for content analysis
     content_body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", content, flags=re.DOTALL)
